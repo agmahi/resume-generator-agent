@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Resume Generator Agent — Maintainer entry point.
+# Runs the interactive Maintainer session against your resume-applications data dir.
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
+
+# Prefer the project venv if present.
+if [ -x "$SCRIPT_DIR/.venv/bin/python" ]; then
+    PY="$SCRIPT_DIR/.venv/bin/python"
+else
+    PY="${PYTHON:-python3}"
+fi
+
+exec "$PY" -m agents.maintainer "$@"
