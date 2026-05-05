@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "One-command CLI pipeline for tailored resumes."
 requires-python = ">=3.11"
 dependencies = [
-    "claude-agent-sdk",
+    "claude-agent-sdk>=0.1.0",
     "pyyaml>=6.0",
     "rich>=13.7.0",
 ]

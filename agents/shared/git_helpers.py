@@ -16,9 +16,13 @@ def init_if_missing(repo_dir: Path) -> bool:
     return True
 
 
-def has_staged_changes(repo_dir: Path) -> bool:
-    """Stage all working-tree changes, then report whether anything is staged."""
+def stage_all(repo_dir: Path) -> None:
+    """Stage every working-tree change in the repo."""
     subprocess.run(["git", "-C", str(repo_dir), "add", "-A"], check=True)
+
+
+def has_staged_changes(repo_dir: Path) -> bool:
+    """Return True if anything is currently staged. Does NOT stage anything."""
     diff = subprocess.run(
         ["git", "-C", str(repo_dir), "diff", "--cached", "--quiet"],
     )
@@ -26,7 +30,10 @@ def has_staged_changes(repo_dir: Path) -> bool:
 
 
 def commit_in(repo_dir: Path, message: str) -> bool:
-    """Stage all changes and commit with `message`. Returns True if a commit was made."""
+    """Commit currently-staged changes with `message`. Returns True if a commit was made.
+
+    Caller is responsible for staging beforehand (see `stage_all`).
+    """
     if not has_staged_changes(repo_dir):
         return False
     subprocess.run(
@@ -37,7 +44,7 @@ def commit_in(repo_dir: Path, message: str) -> bool:
 
 
 def staged_diff_summary(repo_dir: Path) -> str:
-    """Return `git diff --cached --name-status` output (used to generate commit messages)."""
+    """Return `git diff --cached --name-status` output."""
     return subprocess.check_output(
         ["git", "-C", str(repo_dir), "diff", "--cached", "--name-status"],
         text=True,

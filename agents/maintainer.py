@@ -13,6 +13,7 @@ from .shared.git_helpers import (
     commit_in,
     has_staged_changes,
     init_if_missing,
+    stage_all,
     staged_diff_summary,
 )
 from .shared.prompts import load_maintainer_system_prompt
@@ -128,6 +129,7 @@ async def _run(cli_data_dir: str | None) -> int:
         print_info("Auto-commit disabled in settings; skipping commit.")
         return 0
 
+    stage_all(data_dir)
     if not has_staged_changes(data_dir):
         print_info("No changes to commit.")
         return 0

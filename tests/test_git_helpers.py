@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from agents.shared.git_helpers import init_if_missing, commit_in, has_staged_changes
+from agents.shared.git_helpers import init_if_missing, commit_in, has_staged_changes, stage_all
 
 
 def _git(repo: Path, *args: str) -> str:
@@ -46,16 +46,27 @@ def test_commit_in_commits_changes(repo):
     subprocess.run(["git", "-C", str(repo), "config", "user.email", "test@test"], check=True)
     subprocess.run(["git", "-C", str(repo), "config", "user.name", "test"], check=True)
     (repo / "hello.txt").write_text("hi")
+    stage_all(repo)
     assert commit_in(repo, "feat: add hello") is True
     log = _git(repo, "log", "--oneline")
     assert "add hello" in log
 
 
-def test_has_staged_changes_detects_unstaged_files(repo):
+def test_has_staged_changes_false_when_nothing_staged(repo):
     repo.mkdir()
     subprocess.run(["git", "-C", str(repo), "init", "-q"], check=True)
     subprocess.run(["git", "-C", str(repo), "config", "user.email", "test@test"], check=True)
     subprocess.run(["git", "-C", str(repo), "config", "user.name", "test"], check=True)
     (repo / "f.txt").write_text("x")
-    # has_staged_changes should stage everything first and report whether anything is staged
+    # File written but not staged — has_staged_changes must NOT auto-stage.
+    assert has_staged_changes(repo) is False
+
+
+def test_stage_all_then_has_staged_changes_true(repo):
+    repo.mkdir()
+    subprocess.run(["git", "-C", str(repo), "init", "-q"], check=True)
+    subprocess.run(["git", "-C", str(repo), "config", "user.email", "test@test"], check=True)
+    subprocess.run(["git", "-C", str(repo), "config", "user.name", "test"], check=True)
+    (repo / "f.txt").write_text("x")
+    stage_all(repo)
     assert has_staged_changes(repo) is True
