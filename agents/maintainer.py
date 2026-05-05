@@ -19,6 +19,7 @@ from .shared.prompts import load_maintainer_system_prompt
 from .shared.sdk_client import make_maintainer_client
 from .shared.terminal import (
     confirm,
+    make_status,
     print_error,
     print_info,
     print_panel,
@@ -76,6 +77,60 @@ def _extract_text(message: object) -> str:
     return "".join(parts)
 
 
+def _describe_tool_use(message: object) -> str | None:
+    """Return a short label for the first tool use in a message, or None.
+
+    ToolUseBlocks have `.name` (str) and `.input` (dict). TextBlocks don't
+    have `.name`, so this is a safe discriminator across SDK shape variations.
+    """
+    content = getattr(message, "content", None)
+    if not content:
+        return None
+    for block in content:
+        name = getattr(block, "name", None)
+        if not isinstance(name, str):
+            continue
+        input_data = getattr(block, "input", None)
+        if isinstance(input_data, dict):
+            hint = (
+                input_data.get("file_path")
+                or input_data.get("path")
+                or input_data.get("pattern")
+            )
+            if hint:
+                return f"{name}: {hint}"
+        return name
+    return None
+
+
+async def _stream_response(client: ClaudeSDKClient) -> None:
+    """Stream the assistant's response with a 'thinking' spinner before first output.
+
+    The spinner updates to show tool calls in flight (e.g., 'Read: projects/foo.md')
+    while we wait for text. Once the first text arrives, the spinner stops and
+    text streams to stdout. The spinner is always stopped on exit.
+    """
+    indicator = make_status("[cyan]thinking…[/cyan]")
+    indicator.start()
+    started_output = False
+    try:
+        async for message in client.receive_response():
+            if not started_output:
+                tool_use = _describe_tool_use(message)
+                if tool_use:
+                    indicator.update(f"[cyan]{tool_use}[/cyan]")
+            text = _extract_text(message)
+            if text:
+                if not started_output:
+                    indicator.stop()
+                    started_output = True
+                print(text, end="", flush=True)
+    finally:
+        if not started_output:
+            indicator.stop()
+    print()  # newline after streaming completes
+
+
 async def _run_interactive_session(client: ClaudeSDKClient) -> None:
     print_info("Type your update (e.g., 'add a new project'). /exit to finish.")
     while True:
@@ -91,11 +146,7 @@ async def _run_interactive_session(client: ClaudeSDKClient) -> None:
             return
 
         await client.query(cleaned)
-        async for message in client.receive_response():
-            text = _extract_text(message)
-            if text:
-                print(text, end="", flush=True)
-        print()  # newline after each response
+        await _stream_response(client)
 
 
 async def _run(cli_data_dir: str | None) -> int:

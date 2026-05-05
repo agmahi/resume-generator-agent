@@ -30,6 +30,14 @@ def confirm(prompt: str, default: bool = True) -> bool:
     return Confirm.ask(prompt, default=default)
 
 
+def make_status(message: str):
+    """Return a rich Status (spinner) attached to the shared console.
+
+    Caller is responsible for `start()` / `stop()` (or use as a context manager).
+    """
+    return _console.status(message, spinner="dots")
+
+
 def ask(prompt: str, default: str | None = None) -> str:
     return Prompt.ask(prompt, default=default or "")
 
