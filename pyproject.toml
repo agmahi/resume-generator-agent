@@ -1,0 +1,29 @@
+[project]
+name = "resume-generator-agent"
+version = "0.1.0"
+description = "One-command CLI pipeline for tailored resumes."
+requires-python = ">=3.9"
+dependencies = [
+    "pyyaml>=6.0",
+    "rich>=13.7.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-mock>=3.12",
+]
+
+[project.scripts]
+maintain = "agents.maintainer:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["agents*"]
