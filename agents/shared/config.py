@@ -40,6 +40,6 @@ def load_settings(cli_data_dir: str | None = None) -> Settings:
     raw = _read_settings_file()
     return Settings(
         data_dir=resolve_data_dir(cli_data_dir),
-        model=raw.get("model", {}).get("default", "claude-opus-4-7"),
-        git_auto_commit=raw.get("git", {}).get("auto_commit", True),
+        model=(raw.get("model") or {}).get("default", "claude-opus-4-7"),
+        git_auto_commit=(raw.get("git") or {}).get("auto_commit", True),
     )

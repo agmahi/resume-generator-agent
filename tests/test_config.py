@@ -1,5 +1,3 @@
-from pathlib import Path
-import pytest
 from agents.shared.config import resolve_data_dir, load_settings, DEFAULT_DATA_DIR
 
 
@@ -59,3 +57,14 @@ def test_load_settings_reads_overrides(monkeypatch, tmp_path):
     s = load_settings(cli_data_dir=str(tmp_path / "d"))
     assert s.model == "claude-sonnet-4-6"
     assert s.git_auto_commit is False
+
+
+def test_load_settings_handles_empty_sections(monkeypatch, tmp_path):
+    """A settings.yaml with empty sections (parses to None) must not crash."""
+    monkeypatch.delenv("RESUME_DATA_DIR", raising=False)
+    settings_file = tmp_path / "settings.yaml"
+    settings_file.write_text("model:\ngit:\n")
+    monkeypatch.setattr("agents.shared.config.SETTINGS_PATH", settings_file)
+    s = load_settings(cli_data_dir=str(tmp_path / "d"))
+    assert s.model == "claude-opus-4-7"
+    assert s.git_auto_commit is True
