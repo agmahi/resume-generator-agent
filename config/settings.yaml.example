@@ -1,0 +1,29 @@
+# Copy to config/settings.yaml and edit as needed.
+# Phase 1 only consumes data_dir, model.default, and git.auto_commit.
+# Other keys are documented for forward-compatibility — they're consumed in later phases.
+
+data_dir: ~/resume-applications
+
+model:
+  default: claude-opus-4-7
+  parser: claude-sonnet-4-6      # Phase 2
+
+tailor:                           # Phase 2
+  target_words: 600
+  max_bullets_total: 18
+  max_projects: 3
+  candidate_pool:
+    max_experience: 12
+    max_projects: 6
+
+designer:                         # Phase 2
+  max_pages: 1
+  default_template: resume.html
+  compact_template: resume_compact.html
+
+screener:                         # Phase 4
+  target_length_words: 150
+  voice: "professional, conversational, first person, no buzzwords"
+
+git:
+  auto_commit: true

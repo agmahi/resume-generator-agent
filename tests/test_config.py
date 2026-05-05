@@ -1,0 +1,61 @@
+from pathlib import Path
+import pytest
+from agents.shared.config import resolve_data_dir, load_settings, DEFAULT_DATA_DIR
+
+
+def test_default_data_dir_when_nothing_set(monkeypatch, tmp_path):
+    monkeypatch.delenv("RESUME_DATA_DIR", raising=False)
+    monkeypatch.setattr("agents.shared.config.SETTINGS_PATH", tmp_path / "missing.yaml")
+    assert resolve_data_dir(cli_arg=None) == DEFAULT_DATA_DIR
+
+
+def test_env_var_overrides_default(monkeypatch, tmp_path):
+    monkeypatch.setenv("RESUME_DATA_DIR", str(tmp_path / "envdir"))
+    monkeypatch.setattr("agents.shared.config.SETTINGS_PATH", tmp_path / "missing.yaml")
+    assert resolve_data_dir(cli_arg=None) == tmp_path / "envdir"
+
+
+def test_settings_file_overrides_default(monkeypatch, tmp_path):
+    monkeypatch.delenv("RESUME_DATA_DIR", raising=False)
+    settings_file = tmp_path / "settings.yaml"
+    settings_file.write_text(f"data_dir: {tmp_path / 'cfgdir'}\n")
+    monkeypatch.setattr("agents.shared.config.SETTINGS_PATH", settings_file)
+    assert resolve_data_dir(cli_arg=None) == tmp_path / "cfgdir"
+
+
+def test_env_var_overrides_settings_file(monkeypatch, tmp_path):
+    monkeypatch.setenv("RESUME_DATA_DIR", str(tmp_path / "envdir"))
+    settings_file = tmp_path / "settings.yaml"
+    settings_file.write_text(f"data_dir: {tmp_path / 'cfgdir'}\n")
+    monkeypatch.setattr("agents.shared.config.SETTINGS_PATH", settings_file)
+    assert resolve_data_dir(cli_arg=None) == tmp_path / "envdir"
+
+
+def test_cli_arg_overrides_everything(monkeypatch, tmp_path):
+    monkeypatch.setenv("RESUME_DATA_DIR", str(tmp_path / "envdir"))
+    settings_file = tmp_path / "settings.yaml"
+    settings_file.write_text(f"data_dir: {tmp_path / 'cfgdir'}\n")
+    monkeypatch.setattr("agents.shared.config.SETTINGS_PATH", settings_file)
+    assert resolve_data_dir(cli_arg=str(tmp_path / "clidir")) == tmp_path / "clidir"
+
+
+def test_load_settings_returns_defaults_when_no_file(monkeypatch, tmp_path):
+    monkeypatch.delenv("RESUME_DATA_DIR", raising=False)
+    monkeypatch.setattr("agents.shared.config.SETTINGS_PATH", tmp_path / "missing.yaml")
+    s = load_settings(cli_data_dir=str(tmp_path / "d"))
+    assert s.data_dir == tmp_path / "d"
+    assert s.model == "claude-opus-4-7"
+    assert s.git_auto_commit is True
+
+
+def test_load_settings_reads_overrides(monkeypatch, tmp_path):
+    monkeypatch.delenv("RESUME_DATA_DIR", raising=False)
+    settings_file = tmp_path / "settings.yaml"
+    settings_file.write_text(
+        "model:\n  default: claude-sonnet-4-6\n"
+        "git:\n  auto_commit: false\n"
+    )
+    monkeypatch.setattr("agents.shared.config.SETTINGS_PATH", settings_file)
+    s = load_settings(cli_data_dir=str(tmp_path / "d"))
+    assert s.model == "claude-sonnet-4-6"
+    assert s.git_auto_commit is False
