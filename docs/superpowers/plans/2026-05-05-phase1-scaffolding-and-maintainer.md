@@ -1,5 +1,7 @@
 # Phase 1 — Scaffolding + Maintainer Implementation Plan
 
+> **Status (2026-05-05): COMPLETE.** Merged to `main` via commit `80cd2f9`. Live smoke-tested against `/tmp/resume-smoketest`; user successfully added a real project. Three follow-up bug fixes shipped post-merge: nested-folder prevention in the Maintainer prompt (`efe1c2f`), multi-line paste handling via prompt_toolkit (`0dea9ea`), and a thinking-spinner with tool-use status updates during response streaming (`0a0f35c`).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Stand up the Python tool skeleton and the `./maintain` interactive command so the user can populate their `master_resume/` (in a separate `resume-applications/` data repo). This unblocks Phase 2.
