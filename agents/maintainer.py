@@ -18,12 +18,12 @@ from .shared.git_helpers import (
 from .shared.prompts import load_maintainer_system_prompt
 from .shared.sdk_client import make_maintainer_client
 from .shared.terminal import (
-    ask,
     confirm,
     print_error,
     print_info,
     print_panel,
     print_warn,
+    read_user_input,
 )
 
 EXIT_COMMANDS = {"/exit", "/quit", "/q"}
@@ -80,7 +80,7 @@ async def _run_interactive_session(client: ClaudeSDKClient) -> None:
     print_info("Type your update (e.g., 'add a new project'). /exit to finish.")
     while True:
         try:
-            user_input = ask("\n[bold cyan]you[/bold cyan]")
+            user_input = read_user_input("you")
         except (EOFError, KeyboardInterrupt):
             print_info("\nEnding session.")
             return

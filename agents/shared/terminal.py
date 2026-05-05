@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+from prompt_toolkit import PromptSession
+from prompt_toolkit.formatted_text import HTML
 from rich.console import Console
 from rich.panel import Panel
 from rich.prompt import Confirm, Prompt
 
 _console = Console()
+_session: PromptSession | None = None
 
 
 def print_panel(title: str, body: str) -> None:
@@ -29,3 +32,18 @@ def confirm(prompt: str, default: bool = True) -> bool:
 
 def ask(prompt: str, default: str | None = None) -> str:
     return Prompt.ask(prompt, default=default or "")
+
+
+def read_user_input(label: str = "you") -> str:
+    """Read a user message with proper paste support.
+
+    Uses prompt_toolkit so a multi-line clipboard paste arrives as one input
+    event (newlines preserved within the string), instead of `input()`'s
+    one-line-at-a-time behavior which would split a paste across multiple
+    prompts. Submit with Enter, exit with Ctrl-D / Ctrl-C (raises
+    EOFError / KeyboardInterrupt).
+    """
+    global _session
+    if _session is None:
+        _session = PromptSession()
+    return _session.prompt(HTML(f"\n<ansicyan><b>{label}</b></ansicyan> > "))
