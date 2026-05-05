@@ -2,8 +2,9 @@
 name = "resume-generator-agent"
 version = "0.1.0"
 description = "One-command CLI pipeline for tailored resumes."
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 dependencies = [
+    "claude-agent-sdk",
     "pyyaml>=6.0",
     "rich>=13.7.0",
 ]
