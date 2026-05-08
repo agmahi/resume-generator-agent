@@ -135,7 +135,7 @@ async def _run_interactive_session(client: ClaudeSDKClient) -> None:
     print_info("Type your update (e.g., 'add a new project'). /exit to finish.")
     while True:
         try:
-            user_input = read_user_input("you")
+            user_input = await read_user_input("you")
         except (EOFError, KeyboardInterrupt):
             print_info("\nEnding session.")
             return

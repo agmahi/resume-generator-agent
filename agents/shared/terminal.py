@@ -42,16 +42,18 @@ def ask(prompt: str, default: str | None = None) -> str:
     return Prompt.ask(prompt, default=default or "")
 
 
-def read_user_input(label: str = "you") -> str:
+async def read_user_input(label: str = "you") -> str:
     """Read a user message with proper paste support.
 
-    Uses prompt_toolkit so a multi-line clipboard paste arrives as one input
-    event (newlines preserved within the string), instead of `input()`'s
-    one-line-at-a-time behavior which would split a paste across multiple
-    prompts. Submit with Enter, exit with Ctrl-D / Ctrl-C (raises
-    EOFError / KeyboardInterrupt).
+    Uses prompt_toolkit's async API so a multi-line clipboard paste arrives as
+    one input event (newlines preserved within the string), instead of
+    `input()`'s one-line-at-a-time behavior which would split a paste across
+    multiple prompts. The async variant is required because the caller already
+    runs inside an asyncio event loop — the sync `.prompt()` would try to
+    start its own loop and raise RuntimeError. Submit with Enter, exit with
+    Ctrl-D / Ctrl-C (raises EOFError / KeyboardInterrupt).
     """
     global _session
     if _session is None:
         _session = PromptSession()
-    return _session.prompt(HTML(f"\n<ansicyan><b>{label}</b></ansicyan> > "))
+    return await _session.prompt_async(HTML(f"\n<ansicyan><b>{label}</b></ansicyan> > "))
