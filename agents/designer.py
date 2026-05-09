@@ -21,7 +21,7 @@ from .shared.terminal import print_error, print_info, print_panel, print_warn
 
 class DesignerResult:
     def __init__(self, *, status: str, retailor_feedback: str | None = None):
-        self.status = status                       # "continue" | "abort" | "back-to-tailor"
+        self.status = status                       # "continue" | "abort" | "back-to-tailor" | "tighten-retailor"
         self.retailor_feedback = retailor_feedback
 
 
@@ -83,22 +83,14 @@ def run_designer(
                 print_error(f"Re-render failed: {e}")
             continue
         if action == CheckpointAction.TIGHTEN:
-            template = compact_template
-            new_pages = _render(
-                resume_md_path=resume_md_path, html_path=html_path, pdf_path=pdf_path, template=template,
+            return DesignerResult(
+                status="tighten-retailor",
+                retailor_feedback=(
+                    "Aggressively tighten to fit a single page: trim the summary by ~30%, "
+                    "drop the 2-3 lowest-priority bullets across roles, and drop the lowest-ranked project. "
+                    "Preserve the most JD-relevant content."
+                ),
             )
-            if new_pages is not None:
-                pages = new_pages
-                msg = (
-                    f"Switched to compact template (tighter margins, smaller body, less line spacing). "
-                    f"Pages: {pages}. "
-                )
-                if pages > max_pages:
-                    msg += r"If still over budget, choose \[b] to ask Tailor to trim text."
-                else:
-                    msg += r"Within budget — choose \[c] to continue."
-                print_info(msg)
-            continue
         if action == CheckpointAction.BACK:
             overflow_words = (pages - max_pages) * 250
             return DesignerResult(

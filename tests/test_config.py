@@ -79,9 +79,9 @@ def test_load_settings_extended_fields_have_defaults(monkeypatch, tmp_path):
     # Phase 2 fields fall back to documented defaults.
     assert s.parser_model == "claude-sonnet-4-6"
     assert s.tailor_model == "claude-opus-4-7"
-    assert s.target_words == 600
-    assert s.max_bullets_total == 18
-    assert s.max_projects == 3
+    assert s.target_words == 480
+    assert s.max_bullets_total == 12
+    assert s.max_projects == 2
     assert s.max_experience_pool == 12
     assert s.max_projects_pool == 6
     assert s.designer_max_pages == 1

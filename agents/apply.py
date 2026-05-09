@@ -75,15 +75,19 @@ async def _run(args: argparse.Namespace) -> int:
 
     # Stage 2 + 3 — Tailor → Designer, with back-to-tailor loop on overflow.
     retailor_feedback: str | None = None
+    target_words = settings.target_words
+    max_bullets_total = settings.max_bullets_total
+    max_projects = settings.max_projects
+    designer_template = settings.default_template
     while True:
         ok = await run_tailor(
             app_folder=app_folder,
             data_dir=data_dir,
             parsed=parsed,
             tailor_model=settings.tailor_model,
-            target_words=settings.target_words,
-            max_bullets_total=settings.max_bullets_total,
-            max_projects=settings.max_projects,
+            target_words=target_words,
+            max_bullets_total=max_bullets_total,
+            max_projects=max_projects,
             max_experience_pool=settings.max_experience_pool,
             max_projects_pool=settings.max_projects_pool,
             auto_commit=settings.git_auto_commit,
@@ -98,7 +102,7 @@ async def _run(args: argparse.Namespace) -> int:
             data_dir=data_dir,
             company=parsed["company"],
             role=parsed["role"],
-            default_template=settings.default_template,
+            default_template=designer_template,
             compact_template=settings.compact_template,
             max_pages=settings.designer_max_pages,
             auto_commit=settings.git_auto_commit,
@@ -109,6 +113,14 @@ async def _run(args: argparse.Namespace) -> int:
         if result.status == "abort":
             return 0
         if result.status == "back-to-tailor":
+            retailor_feedback = result.retailor_feedback
+            continue
+        if result.status == "tighten-retailor":
+            # Tighten budget + swap template for the next designer pass.
+            target_words = max(320, int(target_words * 0.7))
+            max_bullets_total = max(8, int(max_bullets_total * 0.7))
+            max_projects = 1
+            designer_template = settings.compact_template
             retailor_feedback = result.retailor_feedback
             continue
 
