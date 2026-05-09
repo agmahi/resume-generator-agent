@@ -45,13 +45,15 @@ def run_designer(
     template = default_template
     pages = _render(resume_md_path=resume_md_path, html_path=html_path, pdf_path=pdf_path, template=template)
     if pages is None:
-        # Format error already printed; let user fix tailor/resume.md.
-        return _designer_format_error_loop(
+        recovered = _wait_for_format_fix(
             resume_md_path=resume_md_path,
             html_path=html_path,
             pdf_path=pdf_path,
             template=template,
         )
+        if recovered is None:
+            return DesignerResult(status="abort")
+        pages = recovered
 
     _open_in_viewer(pdf_path)
     print_panel("Designer", f"Rendered {pdf_path}\nPages: {pages}")
@@ -119,24 +121,29 @@ def _render(*, resume_md_path: Path, html_path: Path, pdf_path: Path, template: 
         return 1
 
 
-def _designer_format_error_loop(
+def _wait_for_format_fix(
     *, resume_md_path: Path, html_path: Path, pdf_path: Path, template: str,
-) -> DesignerResult:
+) -> int | None:
+    """Block until the user fixes tailor/resume.md and a render succeeds.
+
+    Returns the page count on success; None if the user aborts.
+    """
     while True:
         action = write_and_wait_checkpoint(
             f"Fix {resume_md_path} to match the strict format, then continue.",
         )
         if action == CheckpointAction.ABORT:
-            return DesignerResult(status="abort")
+            return None
         if action == CheckpointAction.EDIT:
             edit_and_revalidate(resume_md_path, validate=lambda t: parse_resume(t))
+            continue
         if action == CheckpointAction.CONTINUE:
             new_pages = _render(
                 resume_md_path=resume_md_path, html_path=html_path, pdf_path=pdf_path, template=template,
             )
             if new_pages is not None:
-                return DesignerResult(status="continue")
-            # Else: still broken; loop.
+                return new_pages
+            # else: still broken, loop and re-prompt
 
 
 def _open_in_viewer(pdf_path: Path) -> None:
