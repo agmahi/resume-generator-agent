@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import html
+import re
 from itertools import groupby
 from pathlib import Path
 
@@ -28,25 +30,27 @@ def _markdown_to_html(md: str) -> str:
     - **bold** → <strong>...</strong>
     - bullet/paragraph mix supported.
     """
-    import re
     html_lines: list[str] = []
     in_list = False
     for raw in md.splitlines():
         line = raw.rstrip()
+        if not line:
+            # Skip blank lines — they shouldn't break out of an open list.
+            continue
         if line.startswith("- "):
             if not in_list:
                 html_lines.append("<ul>")
                 in_list = True
-            content = line[2:]
+            content = html.escape(line[2:], quote=False)
             content = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", content)
             html_lines.append(f"<li>{content}</li>")
         else:
             if in_list:
                 html_lines.append("</ul>")
                 in_list = False
-            if line:
-                content = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", line)
-                html_lines.append(f"<div>{content}</div>")
+            content = html.escape(line, quote=False)
+            content = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", content)
+            html_lines.append(f"<div>{content}</div>")
     if in_list:
         html_lines.append("</ul>")
     return "\n".join(html_lines)
@@ -58,16 +62,18 @@ def _contact_to_html(contact_line: str) -> str:
     Splits on '·' or '|' and renders each segment as its own <div>.
     Phone (digits-heavy segment) gets the .phone class; email gets a mailto link.
     """
-    import re
     parts = [p.strip() for p in re.split(r"[·|]", contact_line) if p.strip()]
     out: list[str] = []
     for p in parts:
         if "@" in p:
-            out.append(f'<div><a href="mailto:{p}">{p}</a></div>')
+            escaped = html.escape(p, quote=True)
+            out.append(f'<div><a href="mailto:{escaped}">{escaped}</a></div>')
         elif sum(c.isdigit() for c in p) >= 6:
-            out.append(f'<div class="phone">{p}</div>')
+            escaped = html.escape(p, quote=False)
+            out.append(f'<div class="phone">{escaped}</div>')
         else:
-            out.append(f"<div>{p}</div>")
+            escaped = html.escape(p, quote=False)
+            out.append(f"<div>{escaped}</div>")
     return "\n".join(out)
 
 
