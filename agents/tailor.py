@@ -15,7 +15,7 @@ from .shared.git_helpers import commit_in, stage_all
 from .shared.prompts import load_tailor_system_prompt
 from .shared.resume_parser import DesignerFormatError, parse_resume
 from .shared.selection import ChunkRef, select_candidates
-from .shared.terminal import ask, print_error, print_info, print_panel, print_warn
+from .shared.terminal import ask, make_status, print_error, print_info, print_panel, print_warn
 
 
 SELECTION_MARKER = "===SELECTION_JSON==="
@@ -167,14 +167,19 @@ async def _compose_with_retry(
 
 
 async def _run_llm(*, system: str, user: str, model: str) -> str:
+    indicator = make_status("[cyan]composing tailored resume with Tailor…[/cyan]")
+    indicator.start()
     last = ""
-    async for message in query(
-        prompt=user,
-        options=ClaudeAgentOptions(model=model, system_prompt=system),
-    ):
-        text = _extract_text(message)
-        if text:
-            last = text
+    try:
+        async for message in query(
+            prompt=user,
+            options=ClaudeAgentOptions(model=model, system_prompt=system),
+        ):
+            text = _extract_text(message)
+            if text:
+                last = text
+    finally:
+        indicator.stop()
     return last.strip()
 
 

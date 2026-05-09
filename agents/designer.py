@@ -89,7 +89,15 @@ def run_designer(
             )
             if new_pages is not None:
                 pages = new_pages
-                print_info(f"Switched to {compact_template}. Pages: {pages}")
+                msg = (
+                    f"Switched to compact template (tighter margins, smaller body, less line spacing). "
+                    f"Pages: {pages}. "
+                )
+                if pages > max_pages:
+                    msg += r"If still over budget, choose \[b] to ask Tailor to trim text."
+                else:
+                    msg += r"Within budget — choose \[c] to continue."
+                print_info(msg)
             continue
         if action == CheckpointAction.BACK:
             overflow_words = (pages - max_pages) * 250

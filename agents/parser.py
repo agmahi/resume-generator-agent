@@ -16,7 +16,7 @@ from .shared.git_helpers import commit_in, stage_all
 from .shared.jd_fetch import fetch_jd_text
 from .shared.prompts import load_parser_system_prompt
 from .shared.slug import build_app_folder, is_url, next_available_app_folder
-from .shared.terminal import print_error, print_info, print_panel
+from .shared.terminal import make_status, print_error, print_info, print_panel
 
 
 _REQUIRED_KEYS = {
@@ -121,14 +121,19 @@ async def _extract(
         f"canonical_skills:\n{json.dumps(canonical_skills)}\n\n"
         f"raw_jd_text:\n{raw_text}"
     )
+    indicator = make_status("[cyan]extracting JD with Parser…[/cyan]")
+    indicator.start()
     last = ""
-    async for message in query(
-        prompt=user,
-        options=ClaudeAgentOptions(model=parser_model, system_prompt=system),
-    ):
-        text = _extract_text(message)
-        if text:
-            last = text
+    try:
+        async for message in query(
+            prompt=user,
+            options=ClaudeAgentOptions(model=parser_model, system_prompt=system),
+        ):
+            text = _extract_text(message)
+            if text:
+                last = text
+    finally:
+        indicator.stop()
     last = last.strip()
     # Strip code fences if the model returned them despite the instruction.
     if last.startswith("```"):
