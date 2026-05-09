@@ -29,7 +29,7 @@ def terminal_checkpoint_yneditabort(prompt_label: str) -> CheckpointAction:
     """
     while True:
         choice = Prompt.ask(
-            f"{prompt_label} [Y]es / [edit] / [a]bort",
+            rf"{prompt_label} \[Y]es / \[edit] / \[a]bort",
             default="Y",
             show_default=False,
         ).strip().lower()
@@ -60,7 +60,7 @@ def write_and_wait_checkpoint(
     if allow_tighten: options.append("t")
     if allow_back: options.append("b")
     options.extend(["e", "a"])
-    pretty = " / ".join(f"[{o}]" for o in options)
+    pretty = " / ".join(rf"\[{o}]" for o in options)
     while True:
         choice = Prompt.ask(
             f"{prompt_label}  {pretty}",
