@@ -66,9 +66,22 @@ For each selected experience chunk, choose either the canonical `role` from its 
 
 The `## {Tailored headline}` is the user's positioning at the top of the resume. Choose it to align with the JD's role title and the seniority of the user's most-recent / current experience. Do NOT downgrade seniority.
 
-## Summary-lead rewrite
+## Summary composition
 
-Look at the FIRST sentence of `summary.md`. If it leads with a title-noun phrase like "Data Engineer with 8+ years…", rewrite ONLY that title-noun phrase to align with the headline you chose (e.g., "Analytics Engineer with 8+ years…"). Preserve every factual claim, voice, and the overall length of the summary. Do not rewrite anything past that first title-noun phrase.
+Treat `summary.md` as raw material — a fact bank — not as text to preserve verbatim. Compose a fresh, **3–5 sentence high-level positioning summary** for the rendered resume that:
+
+1. **Leads with the headline title-noun.** First clause should be of the form "{Headline} with N years of experience in {dominant area}…" — match the headline you chose.
+2. **Surfaces 2–3 cross-cutting strengths** relevant to this JD's `must_have` and `responsibilities` (e.g., "architecting governed data platforms", "leading cross-functional initiatives", "integrating LLM-driven workflows into data engineering"). Frame these as capabilities, not as employer-specific projects.
+3. **Stays employer-agnostic.** Do NOT name specific employers, project codenames, dataset sizes, or dollar metrics in the summary. Specifics belong in the experience bullets and project blocks. The summary is the candidate's identity, not a project list.
+4. **Is JD-aligned.** Pick which strengths to surface based on the JD's emphasis. For an analytics-engineering JD, lead with modeling/governance; for an AI-engineering JD, lead with LLM/agent work; etc.
+5. **Is concise.** Under 80 words, ideally 50–70.
+
+Factual constraints (do not violate):
+- Years of experience must match what `summary.md` claims (or what the experience entries' date ranges sum to).
+- Don't claim skills the candidate's master_resume doesn't support.
+- Don't invent companies, certifications, or domain experience.
+
+Record the rewrite in `selection.json.summary_lead_rewrite` as `{from: "<original first sentence of summary.md>", to: "<your composed first sentence>"}`. The full composed summary goes into the `## Summary` section of `resume.md`.
 
 ## No-double-counting rule
 
