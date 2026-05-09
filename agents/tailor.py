@@ -58,23 +58,27 @@ async def run_tailor(
     selection_path = tailor_dir / "selection.json"
 
     user_feedback = initial_user_feedback
+    need_compose = True
+    selection: dict = {}
     while True:
-        prior = resume_path.read_text(encoding="utf-8") if resume_path.exists() else None
-        markdown, selection = await _compose_with_retry(
-            tailor_model=tailor_model,
-            parsed=parsed,
-            singletons=singletons,
-            candidate_payload=candidate_payload,
-            style_guide_text=style_guide_text,
-            target_words=target_words,
-            max_bullets_total=max_bullets_total,
-            max_projects=max_projects,
-            prior_draft=prior,
-            user_feedback=user_feedback,
-        )
-
-        resume_path.write_text(markdown, encoding="utf-8")
-        selection_path.write_text(json.dumps(selection, indent=2), encoding="utf-8")
+        if need_compose:
+            prior = resume_path.read_text(encoding="utf-8") if resume_path.exists() else None
+            markdown, selection = await _compose_with_retry(
+                tailor_model=tailor_model,
+                parsed=parsed,
+                singletons=singletons,
+                candidate_payload=candidate_payload,
+                style_guide_text=style_guide_text,
+                target_words=target_words,
+                max_bullets_total=max_bullets_total,
+                max_projects=max_projects,
+                prior_draft=prior,
+                user_feedback=user_feedback,
+            )
+            resume_path.write_text(markdown, encoding="utf-8")
+            selection_path.write_text(json.dumps(selection, indent=2), encoding="utf-8")
+            user_feedback = None
+            need_compose = False
 
         print_panel(
             "Tailor",
@@ -99,17 +103,18 @@ async def run_tailor(
             print(json.dumps(selection, indent=2))
             continue
         if action == CheckpointAction.EDIT:
-            ok = edit_and_revalidate(resume_path, validate=lambda t: parse_resume(t))
-            if ok:
-                continue
-            # Invalid; loop and re-prompt without re-running LLM.
+            edit_and_revalidate(resume_path, validate=lambda t: parse_resume(t))
+            # Whether valid or not, return to the prompt so the user can re-edit
+            # or choose a different action. We do NOT re-run Tailor here — user edits win.
             continue
         if action == CheckpointAction.RETAILOR:
-            user_feedback = ask("Feedback for re-tailor (free text)", default="").strip()
-            if not user_feedback:
+            feedback = ask("Feedback for re-tailor (free text)", default="").strip()
+            if not feedback:
                 print_warn("No feedback given; skipping re-tailor.")
                 continue
-            # Loop will re-run with prior_draft=current resume.md and user_feedback set.
+            user_feedback = feedback
+            need_compose = True
+            continue
 
     if auto_commit:
         commit_in(data_dir, f"Apply {parsed['company']}/{parsed['role']}: tailor output")
