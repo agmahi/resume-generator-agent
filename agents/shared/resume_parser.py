@@ -53,6 +53,10 @@ def _err(line_no: int, msg: str) -> DesignerFormatError:
     return DesignerFormatError(f"line {line_no}: {msg}")
 
 
+def _err_global(msg: str) -> DesignerFormatError:
+    return DesignerFormatError(msg)
+
+
 def parse_resume(text: str) -> Resume:
     """Parse a tailored resume in the Designer's strict markdown grammar.
 
@@ -67,7 +71,10 @@ def parse_resume(text: str) -> Resume:
         cursor += 1
     if cursor >= len(lines) or not lines[cursor].startswith("# "):
         raise _err(cursor + 1, "expected '# {Name}' as first non-blank line")
+    name_line_no = cursor + 1
     name = lines[cursor][2:].strip()
+    if not name:
+        raise _err(name_line_no, "name (after '# ') must not be empty")
     cursor += 1
 
     # 2. Headline (zero or one blank line, then '## {Headline}').
@@ -81,12 +88,15 @@ def parse_resume(text: str) -> Resume:
             "expected '## {Tailored headline}' after name (zero or one blank line)",
         )
     # Disambiguate: if this '## ' is one of the known section names, headline is missing.
+    headline_line_no = cursor + 1
     headline_candidate = lines[cursor][3:].strip()
     if headline_candidate in ALL_KNOWN_SECTIONS:
         raise _err(
-            cursor + 1,
+            headline_line_no,
             "expected '## {Tailored headline}' before any section heading",
         )
+    if not headline_candidate:
+        raise _err(headline_line_no, "headline (after '## ') must not be empty")
     headline = headline_candidate
     cursor += 1
 
@@ -94,7 +104,7 @@ def parse_resume(text: str) -> Resume:
     while cursor < len(lines) and not lines[cursor].strip():
         cursor += 1
     if cursor >= len(lines):
-        raise _err(cursor, "expected contact line after headline")
+        raise _err(cursor + 1, "expected contact line after headline")
     contact_line = lines[cursor].strip()
     cursor += 1
 
@@ -108,6 +118,8 @@ def parse_resume(text: str) -> Resume:
             heading = line[3:].strip()
             if heading not in ALL_KNOWN_SECTIONS:
                 raise _err(cursor + 1, f"unexpected section '## {heading}'")
+            if heading in sections:
+                raise _err(cursor + 1, f"duplicate section '## {heading}'")
             sections[heading] = []
             section_order.append(heading)
             section_line_no[heading] = cursor + 1
@@ -123,13 +135,12 @@ def parse_resume(text: str) -> Resume:
     # 5. Validate required sections are present and ordered.
     for required in REQUIRED_ORDER:
         if required not in sections:
-            raise _err(0, f"missing required section '## {required}'")
+            raise _err_global(f"missing required section '## {required}'")
     expected_filtered = [s for s in section_order if s in REQUIRED_ORDER]
     if expected_filtered != REQUIRED_ORDER:
-        raise _err(
-            0,
+        raise _err_global(
             "section order is wrong; expected Summary -> Experience -> "
-            "(Projects) -> Education -> Skills",
+            "(Projects) -> Education -> Skills"
         )
     if "Projects" in section_order:
         # Must appear between Experience and Education.
@@ -137,10 +148,9 @@ def parse_resume(text: str) -> Resume:
         i_exp = section_order.index("Experience")
         i_edu = section_order.index("Education")
         if not (i_exp < i_proj < i_edu):
-            raise _err(
-                0,
+            raise _err_global(
                 "section order is wrong; Projects must appear between "
-                "Experience and Education",
+                "Experience and Education"
             )
 
     summary = "\n".join(sections["Summary"]).strip()
@@ -250,6 +260,11 @@ def _parse_projects(section_lines: list[str], section_start: int) -> list[Projec
         title, year_paren = heading.rsplit("(", 1)
         title = title.strip()
         year = year_paren.rstrip(")").strip()
+        if not year:
+            raise _err(
+                heading_line_no,
+                f"project heading year must not be empty in: {heading!r}",
+            )
         # Description: subsequent lines until next ### or end.
         i += 1
         desc_lines: list[str] = []

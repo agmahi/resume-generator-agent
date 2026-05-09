@@ -163,3 +163,43 @@ def test_em_dash_and_en_dash_both_accepted_in_role_dates():
     r_hy = parse_resume(md_hyphen)
     assert r_em.experience[0].end == "Present"
     assert r_hy.experience[0].end == "Present"
+
+
+def test_duplicate_projects_section_raises():
+    md = VALID_RESUME + "\n## Projects\n\n### Another (2025)\nDescription.\n"
+    with pytest.raises(DesignerFormatError, match="duplicate section"):
+        parse_resume(md)
+
+
+def test_empty_name_raises():
+    md = VALID_RESUME.replace("# Agastya Mahi", "# ")
+    with pytest.raises(DesignerFormatError, match="name"):
+        parse_resume(md)
+
+
+def test_empty_headline_raises():
+    md = VALID_RESUME.replace("## Principal Analytics Engineer", "## ")
+    with pytest.raises(DesignerFormatError, match="headline"):
+        parse_resume(md)
+
+
+def test_empty_project_year_raises():
+    md = VALID_RESUME.replace(
+        "### Golden Financial Datasets (2024)",
+        "### Golden Financial Datasets ()",
+    )
+    with pytest.raises(DesignerFormatError, match="year"):
+        parse_resume(md)
+
+
+def test_role_line_error_includes_line_number():
+    md = VALID_RESUME.replace(
+        "Principal Analytics Engineer | Bay Area, CA | Jun 2022 – Present",
+        "Principal Analytics Engineer Bay Area CA",
+        1,
+    )
+    with pytest.raises(DesignerFormatError) as exc:
+        parse_resume(md)
+    msg = str(exc.value)
+    assert "role line" in msg
+    assert "line " in msg  # has a real line number, not "line 0"
