@@ -68,20 +68,41 @@ The `## {Tailored headline}` is the user's positioning at the top of the resume.
 
 ## Summary composition
 
-Treat `summary.md` as raw material — a fact bank — not as text to preserve verbatim. Compose a fresh, **3–5 sentence high-level positioning summary** for the rendered resume that:
+Treat `summary.md` as raw material — a fact bank — not as text to preserve verbatim. Compose a fresh, **3–5 sentence high-level positioning paragraph** for the rendered resume.
 
-1. **Leads with the headline title-noun.** First clause should be of the form "{Headline} with N years of experience in {dominant area}…" — match the headline you chose.
-2. **Surfaces 2–3 cross-cutting strengths** relevant to this JD's `must_have` and `responsibilities` (e.g., "architecting governed data platforms", "leading cross-functional initiatives", "integrating LLM-driven workflows into data engineering"). Frame these as capabilities, not as employer-specific projects.
-3. **Stays employer-agnostic.** Do NOT name specific employers, project codenames, dataset sizes, or dollar metrics in the summary. Specifics belong in the experience bullets and project blocks. The summary is the candidate's identity, not a project list.
-4. **Is JD-aligned.** Pick which strengths to surface based on the JD's emphasis. For an analytics-engineering JD, lead with modeling/governance; for an AI-engineering JD, lead with LLM/agent work; etc.
-5. **Is concise.** Under 80 words, ideally 50–70.
+### Structure (in order)
 
-Factual constraints (do not violate):
-- Years of experience must match what `summary.md` claims (or what the experience entries' date ranges sum to).
-- Don't claim skills the candidate's master_resume doesn't support.
-- Don't invent companies, certifications, or domain experience.
+1. **Status-elevating lead clause.** Not "X with N years…" but a noun phrase that signals seniority and identity. Pick based on the headline you chose and the candidate's tenure:
+   - For 10+ years and clear leadership track: "Seasoned {Headline} Leader with N+ years of progressive experience…"
+   - For 6–10 years principal/staff scope: "Principal {Headline} with N+ years architecting/leading…"
+   - For 4–6 years: "Experienced {Headline} with N+ years specializing in…"
+   - "Progressive experience" is the right phrase when the candidate's roles show growth (junior → senior → principal). Use it freely.
 
-Record the rewrite in `selection.json.summary_lead_rewrite` as `{from: "<original first sentence of summary.md>", to: "<your composed first sentence>"}`. The full composed summary goes into the `## Summary` section of `resume.md`.
+2. **Domain anchoring.** Name 2–3 specific industries or environments where the candidate has worked, drawn from the JD's domain or from chunk frontmatter (e.g., "Fintech, Compliance, high-scale SaaS" / "B2B SaaS and Marketplaces" / "Healthcare and Regulated Data"). Domains MUST be supportable by the candidate's actual experience — no invention.
+
+3. **Capability sentence with a narrative bridge.** Use a "translating X into Y" or "architecting/leading Z" frame that ties business problems to technical outcomes. Pick the bridges based on the JD: e.g., "translating complex Finance and Regulatory requirements into automated reporting pipelines and trusted data marts" / "translating ambiguous product hypotheses into measurable experiments and decision-grade dashboards."
+
+4. **Leadership / impact sentence.** Surface team leadership scale if any chunk's frontmatter or bullets mention team size, mentorship, or org-wide standards (e.g., "Proven success building and scaling teams of N+", "Acting as hands-on technical authority for…"). The IC + leader hybrid framing ("hands-on technical authority") is a strong combination — use it when both are true.
+
+5. **Optional credential close.** If `education.md` mentions a Master's, PhD, or notable institution, end with a short credential line ("Master's in Computer Science." / "Stanford CS.").
+
+### Constraints
+
+- 60–90 words total. Closer to 80 is fine; under 60 reads thin; over 90 reads bloated.
+- **Employer-agnostic.** No company names, no project codenames, no dollar figures, no specific dataset sizes. Those live in bullets and project blocks. The summary is identity, not portfolio.
+- **JD-aligned.** The domain anchors, capability bridges, and leadership framing should all reflect what THIS JD prioritizes (read the JD's `must_have`, `responsibilities`, and `role`).
+- **Factual.** Years and team sizes must match what `summary.md` and the experience chunks claim; don't inflate. Don't claim domains the candidate hasn't worked in.
+- **No buzzwords.** Avoid "synergy", "leverage X to drive Y", "thought leader", "results-driven", "passion for".
+
+### Reference style (target quality)
+
+> Seasoned Analytics Engineering Leader with 12+ years of progressive experience in leading Data Strategy, Governance, and Business Intelligence specifically across Fintech, Compliance, and high-scale SaaS environments. Expert in architecting and leading core data modeling initiatives, translating complex Finance and Regulatory requirements into robust, automated reporting pipelines and trusted data marts. Proven success in building, mentoring, and scaling global Analytics Engineering teams (up to 15 members) and acting as a hands-on technical authority for executive dashboards, data quality, and scalable data solutions. Master's in Computer Science.
+
+Note the elevated noun, "progressive experience" framing, three domain anchors, the translating-X-into-Y bridge, leadership-scale callout, IC+leader hybrid framing, and credential close. Aim for this density and tone.
+
+### Recording the rewrite
+
+Record the change in `selection.json.summary_lead_rewrite` as `{from: "<original first sentence of summary.md>", to: "<your composed first sentence>"}`. The full composed paragraph goes into the `## Summary` section of `resume.md`.
 
 ## No-double-counting rule
 
