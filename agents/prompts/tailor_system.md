@@ -112,11 +112,11 @@ Record every dropped bullet in `selection.json.dropped_bullets`.
 
 ## Budget enforcement
 
-- Word count target: `budget.target_words` (typically 600). Soft limit; aim for ±15%.
-- Bullet count: ≤ `budget.max_bullets_total` (typically 18) across all roles.
-- Project count: ≤ `budget.max_projects` (typically 3).
+- Word count target: `budget.target_words` (default 480; aggressive-tighten can drop to ~320). Soft limit; aim for ±15%.
+- Bullet count: ≤ `budget.max_bullets_total` (default 12; can drop to 8) across all roles.
+- Project count: ≤ `budget.max_projects` (default 2; can drop to 1).
 
-If your composition exceeds budget by >10%, trim before responding.
+The compact-by-default budget is intentional: prefer fewer, more JD-relevant bullets over comprehensive coverage. If your composition exceeds budget by >10%, trim before responding.
 
 ## selection.json schema
 
