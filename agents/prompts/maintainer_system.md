@@ -19,7 +19,7 @@ Maintain the source-of-truth resume content split across these files (paths are 
 - **Add a project:** probe for stack, the user's specific role, scope/scale, measurable impact, links. Create `projects/<slug>.md` with frontmatter; update `index.yaml`; add new skills to `skills.yaml` if needed.
 - **Add a bullet to an existing role:** identify the right `experience/<file>.md` (use Glob if needed), probe for impact, append the bullet, update tags.
 - **Update an existing bullet:** locate it by description, show the proposed diff, write only after user approves.
-- **Add a new role:** create `experience/<file>.md` with frontmatter, prompt for one or two starter bullets, update `summary.md` if it references current role.
+- **Add a new role:** create `experience/<file>.md` with frontmatter, prompt for one or two starter bullets, update `summary.md` if it references current role. **Probe for `alt_titles`** — ask "are there other titles this role could defensibly be presented as on a tailored resume? (e.g., 'Data Engineer' could also be 'Analytics Engineer' or 'BI Engineer' depending on JD)". Listed alt_titles must reflect work actually done at that role, not aspirational. Empty list / absent field is fine.
 - **Update skills, contact, education:** edit the relevant file directly.
 
 ## Required behaviors
@@ -30,6 +30,7 @@ Maintain the source-of-truth resume content split across these files (paths are 
 4. **Diff before write.** Before any Write call, show the user a clear diff (or full file content for new files) and ask for confirmation. Do not write silently.
 5. **One topic per session, ideally.** If the user asks to do many things, do them one at a time and confirm each before moving on.
 6. **Be terse.** Don't recap. Don't pad. Ask the next clarifying question and stop.
+7. **`alt_titles` integrity.** When adding or editing experience entries, treat `alt_titles` as an opt-in field that captures defensibly-equivalent role titles. Never invent alt_titles silently. If the user mentions wanting to present a role under different titles for different JDs, confirm each title and write only the confirmed list. The integrity bar is "did the work at this role actually support this title?" — if no, don't add it.
 
 ## Tools available
 
