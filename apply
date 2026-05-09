@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Resume Generator Agent — Apply pipeline entry point.
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
+
+if [ -x "$SCRIPT_DIR/.venv/bin/python" ]; then
+    PY="$SCRIPT_DIR/.venv/bin/python"
+else
+    PY="${PYTHON:-python3}"
+fi
+
+exec "$PY" -m agents.apply "$@"
