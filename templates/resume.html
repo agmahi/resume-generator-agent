@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ name }} — Resume</title>
+<style>
+  @page { size: letter; margin: 0.6in 0.7in; }
+  body { font-family: 'Lato', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 10pt; line-height: 1.35; color: #222; margin: 0; }
+  .header { display: grid; grid-template-columns: 1fr auto; align-items: start; column-gap: 1em; margin-bottom: 0.3em; }
+  .name-block { grid-column: 1 / 2; text-align: center; }
+  .name { font-size: 22pt; font-weight: 700; margin: 0; }
+  .headline { font-size: 13pt; font-weight: 700; color: #c53030; margin: 0.1em 0 0; }
+  .contact { grid-column: 2 / 3; grid-row: 1 / 3; font-size: 9pt; text-align: right; }
+  .contact div { margin: 0.05em 0; }
+  .contact .phone { color: #c53030; }
+  .contact a { color: #1976d2; text-decoration: none; }
+  .divider { color: #c53030; font-weight: 700; letter-spacing: 0.2em; text-align: left; font-size: 10pt; margin: 0.4em 0 0.3em; }
+  h2.section { font-size: 11pt; font-weight: 700; margin: 0 0 0.4em; border-bottom: 1px solid #222; display: inline-block; padding-bottom: 1px; }
+  .summary { text-align: justify; margin: 0.2em 0 0.4em; }
+  .company { font-weight: 700; margin-top: 0.5em; }
+  .role-line { display: flex; justify-content: space-between; font-style: italic; font-size: 9.5pt; margin-top: 0.1em; }
+  ul { margin: 0.2em 0 0.4em 1.2em; padding: 0; }
+  li { margin-bottom: 0.2em; text-align: justify; }
+  .project-title { font-weight: 700; margin-top: 0.4em; }
+  .project-desc { margin: 0.1em 0 0.4em; text-align: justify; }
+  .skills ul { margin: 0.2em 0 0 1.2em; }
+  .skills li { margin-bottom: 0.15em; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="name-block">
+    <div class="name">{{ name }}</div>
+    <div class="headline">{{ headline }}</div>
+  </div>
+  <div class="contact">{{ contact_html | safe }}</div>
+</div>
+
+<div class="divider">ㅡㅡㅡ</div>
+<div class="summary">{{ summary }}</div>
+
+<div class="divider">ㅡㅡㅡ</div>
+<h2 class="section">Experience</h2>
+{% for company, roles in experience_grouped %}
+  <div class="company">{{ company }}</div>
+  {% for r in roles %}
+    <div class="role-line"><span>{{ r.title }}</span><span>{{ r.start }} – {{ r.end }}</span></div>
+    <ul>
+    {% for b in r.bullets %}
+      <li>{{ b }}</li>
+    {% endfor %}
+    </ul>
+  {% endfor %}
+{% endfor %}
+
+{% if projects %}
+<div class="divider">ㅡㅡㅡ</div>
+<h2 class="section">Projects</h2>
+{% for p in projects %}
+  <div class="project-title">{{ p.title }} ({{ p.year }})</div>
+  <div class="project-desc">{{ p.description }}</div>
+{% endfor %}
+{% endif %}
+
+<div class="divider">ㅡㅡㅡ</div>
+<h2 class="section">Education</h2>
+<div class="education">{{ education_html | safe }}</div>
+
+<div class="divider">ㅡㅡㅡ</div>
+<h2 class="section">Skills</h2>
+<div class="skills">{{ skills_html | safe }}</div>
+
+</body>
+</html>
