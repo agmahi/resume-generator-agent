@@ -133,8 +133,14 @@ async def _extract(
     # Strip code fences if the model returned them despite the instruction.
     if last.startswith("```"):
         last = last.strip("`").lstrip("json").strip()
+    # Find the start of the first JSON object and parse from there.
+    # Models sometimes append commentary after the JSON despite the prompt.
+    obj_start = last.find("{")
+    if obj_start == -1:
+        raise ParserError(f"Parser model returned no JSON object:\n{last}")
+    decoder = json.JSONDecoder()
     try:
-        parsed = json.loads(last)
+        parsed, _end = decoder.raw_decode(last[obj_start:])
     except json.JSONDecodeError as e:
         raise ParserError(f"Parser model returned non-JSON output:\n{last}\n\n({e})")
     _validate_parsed_json(parsed)
@@ -154,15 +160,20 @@ def _validate_parsed_json(parsed: dict) -> None:
 def _load_canonical_skills(skills_yaml: Path) -> list[str]:
     raw = yaml.safe_load(skills_yaml.read_text(encoding="utf-8")) or {}
     skills = raw.get("skills", [])
-    # skills.yaml can be a flat list or a list of {category, items} objects;
-    # extract a flat list of strings either way.
     flat: list[str] = []
     for entry in skills:
         if isinstance(entry, str):
             flat.append(entry)
         elif isinstance(entry, dict):
-            items = entry.get("items") or entry.get("skills") or []
-            flat.extend([s for s in items if isinstance(s, str)])
+            # Three accepted shapes:
+            #   {id: foo, ...}                   → 'foo' (current Maintainer output)
+            #   {category: ..., items: [...]}    → flatten items
+            #   {category: ..., skills: [...]}   → flatten skills
+            if isinstance(entry.get("id"), str):
+                flat.append(entry["id"])
+            else:
+                items = entry.get("items") or entry.get("skills") or []
+                flat.extend([s for s in items if isinstance(s, str)])
     return flat
 
 

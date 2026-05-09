@@ -188,8 +188,12 @@ def _split_artifacts(full: str) -> tuple[str, dict]:
     sel_raw = sel_raw.strip()
     if sel_raw.startswith("```"):
         sel_raw = sel_raw.strip("`").lstrip("json").strip()
+    obj_start = sel_raw.find("{")
+    if obj_start == -1:
+        raise TailorError(f"selection.json portion has no JSON object: {sel_raw[:200]}")
+    decoder = json.JSONDecoder()
     try:
-        selection = json.loads(sel_raw)
+        selection, _end = decoder.raw_decode(sel_raw[obj_start:])
     except json.JSONDecodeError as e:
         raise TailorError(f"selection.json portion is not valid JSON: {e}") from e
     return md, selection
