@@ -9,7 +9,7 @@ from .shared.checkpoints import (
     edit_and_revalidate,
     write_and_wait_checkpoint,
 )
-from .shared.git_helpers import commit_in
+from .shared.git_helpers import commit_in, stage_all
 from .shared.resume_parser import DesignerFormatError, parse_resume
 from .shared.resume_render import (
     count_pdf_pages,
@@ -99,6 +99,7 @@ def run_designer(
             )
 
     if auto_commit:
+        stage_all(data_dir)
         commit_in(data_dir, f"Apply {company}/{role}: rendered PDF")
     return DesignerResult(status="continue")
 

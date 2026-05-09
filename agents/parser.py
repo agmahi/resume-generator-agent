@@ -12,7 +12,7 @@ from .shared.checkpoints import (
     edit_and_revalidate,
     terminal_checkpoint_yneditabort,
 )
-from .shared.git_helpers import commit_in
+from .shared.git_helpers import commit_in, stage_all
 from .shared.jd_fetch import fetch_jd_text
 from .shared.prompts import load_parser_system_prompt
 from .shared.slug import build_app_folder, is_url, next_available_app_folder
@@ -104,6 +104,7 @@ async def run_parser(
             # If invalid, loop and re-prompt.
 
     if auto_commit:
+        stage_all(data_dir)
         commit_in(data_dir, f"Apply {parsed['company']}/{parsed['role']}: parser output")
 
     return app_folder, parsed

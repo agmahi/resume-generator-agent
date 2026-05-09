@@ -11,7 +11,7 @@ from .shared.checkpoints import (
     edit_and_revalidate,
     write_and_wait_checkpoint,
 )
-from .shared.git_helpers import commit_in
+from .shared.git_helpers import commit_in, stage_all
 from .shared.prompts import load_tailor_system_prompt
 from .shared.resume_parser import DesignerFormatError, parse_resume
 from .shared.selection import ChunkRef, select_candidates
@@ -117,6 +117,7 @@ async def run_tailor(
             continue
 
     if auto_commit:
+        stage_all(data_dir)
         commit_in(data_dir, f"Apply {parsed['company']}/{parsed['role']}: tailor output")
     return True
 
