@@ -15,3 +15,16 @@ def load_maintainer_system_prompt() -> str:
     template = _load_text(_PROMPTS_DIR / "maintainer_system.md")
     style_guide = _load_text(_CONFIG_DIR / "style_guide.md")
     return template.replace("{style_guide}", style_guide)
+
+
+def load_parser_system_prompt() -> str:
+    return _load_text(_PROMPTS_DIR / "parser_system.md")
+
+
+def load_tailor_system_prompt() -> str:
+    """Note: tailor prompt has its own template substitutions; loaded raw here.
+
+    Tailor module fills in dynamic context (JD, candidates, style guide, format spec)
+    at call time.
+    """
+    return _load_text(_PROMPTS_DIR / "tailor_system.md")
