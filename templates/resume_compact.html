@@ -63,9 +63,11 @@
 {% endfor %}
 {% endif %}
 
+{% if education_html %}
 <div class="divider">ㅡㅡㅡ</div>
 <h2 class="section">Education</h2>
 <div class="education">{{ education_html | safe }}</div>
+{% endif %}
 
 <div class="divider">ㅡㅡㅡ</div>
 <h2 class="section">Skills</h2>

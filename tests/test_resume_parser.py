@@ -82,6 +82,20 @@ def test_summary_paragraph_count_is_flexible():
     assert "Third paragraph." in r.summary
 
 
+def test_education_section_optional():
+    md = "\n".join(
+        line for line in VALID_RESUME.splitlines()
+        if not line.startswith("## Education")
+        and not line.startswith("- B.S. Computer Science")
+    )
+    r = parse_resume(md)
+    assert r.education == ""
+    # Other sections still present and correct
+    assert r.name == "Agastya Mahi"
+    assert len(r.experience) == 3
+    assert "SQL" in r.skills
+
+
 def test_projects_section_optional():
     md = "\n".join(
         line for line in VALID_RESUME.splitlines()

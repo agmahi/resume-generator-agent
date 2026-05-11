@@ -46,7 +46,7 @@ Reply ONLY with these two artifacts joined by the marker. No code fences, no com
 {1-paragraph description}
 
 ## Education
-{free-form markdown content}
+{free-form markdown content — OMIT this section entirely for candidates with 8+ years whose summary includes a credential close}
 
 ## Skills
 {free-form markdown — typically a bulleted list with bold category labels}
@@ -59,12 +59,56 @@ Strictness rules:
 - Each `### {Company}` heading under `## Experience` must be immediately followed (no blank line) by a role line: `{Title} | {Location} | {Start} – {End}`. The `|` separators are required. Date separator is ` – ` (en-dash) preferred; ` — ` and ` - ` accepted.
 - Bullets are `- ` prefixed.
 - No headings or sections beyond those listed.
+- The `## Education` section is OPTIONAL. Omit it entirely when:
+  - The candidate has 8+ years of experience (read from `summary.md` or sum of experience dates), AND
+  - You have included a credential close ("Master's in X." / "Stanford CS.") at the end of the composed summary.
+  Otherwise, include `## Education` as a 1–3 line block listing the degree(s), institution, and year.
+- The `## Projects` section is also OPTIONAL. Include only when at least one project chunk substantially strengthens the candidate's fit beyond what experience bullets already convey.
 
 ## Title-morph rule
 
 For each selected experience chunk, choose either the canonical `role` from its frontmatter or one of its `alt_titles`. The choice must be defensible against the JD's `role` and `skill_tags`. If `alt_titles` is empty or absent, use the canonical `role`. The chosen title goes in the role line.
 
 The `## {Tailored headline}` is the user's positioning at the top of the resume. Choose it to align with the JD's role title and the seniority of the user's most-recent / current experience. Do NOT downgrade seniority.
+
+## Bullet rewriting (not echoing)
+
+Source bullets in `master_resume/experience/*.md` are often densely packed — multiple clauses, em-dashes interrupting flow, parenthetical asides, impact buried after a semicolon. **Treat source bullets as raw material, not as text to preserve.** Your job is to rewrite each selected bullet into clean, professional, scannable prose.
+
+### Bullet shape rules
+
+1. **Lead with the action verb.** The first 3 words must be the verb + its object. ("Architected the company's…" / "Led a 4-month migration…" — not "After Upgrade's acquisition, I led…")
+2. **One sentence per bullet.** No semicolon-joined second clauses. If the impact deserves its own clause, fold it in with a comma + present participle ("…cutting cycle time to N").
+3. **Target one line on the rendered resume.** ~25 words, ~180 characters. Hard cap: two lines (~40 words). A source bullet that's longer must be rewritten by selecting load-bearing facts and dropping descriptors.
+4. **Prefer commas; avoid em-dashes (— or –).** If a source bullet uses ` — ` to break a thought, restructure so the same fact lands with a comma or a clean second clause.
+5. **Drop parenthetical asides** unless the parens carry load-bearing facts (e.g., team size "(15 engineers)" yes; status enumeration "(hardship, military, delinquency)" usually no — it's a descriptor).
+6. **Put impact in the verb's object when possible**, not at the end after a semicolon. "Cut p95 latency 40%" beats "Built a pipeline that … ; p95 latency dropped 40%."
+7. **No filler words.** "Successfully", "effectively", "various", "leveraged", "utilized", "thought leadership" — gone. The fact you did it implies success.
+8. **Plain English.** No buzzwords, no jargon-stacking, no "synergy/leverage/drive". Same voice constraints as the summary.
+
+### Examples (source → rewritten)
+
+**Source** (60 words, 3 lines wrapped):
+> Led a 4-month, 3-phase migration of 47 analytics pipelines from Databricks and Snowflake to Redshift and Airflow after Upgrade's acquisition of Uplift, aligning metric definitions with cross-functional partners across both orgs; decommissioning the legacy clusters saved $232K/year.
+
+**Rewritten** (25 words, 1-2 lines):
+> Led a 4-month migration of 47 analytics pipelines from Databricks and Snowflake to Redshift and Airflow post-acquisition, decommissioning legacy clusters and saving $232K/year.
+
+**Source** (65 words, 4 lines):
+> Automated Upgrade's monthly credit-bureau furnishing to Experian and TransUnion — previously a week-long manual analyst workflow — by building an end-to-end Metro 2 pipeline that validates servicing data, classifies special statuses (hardship, military, delinquency), and handles PII encryption; cycle time dropped from a week to under 20 minutes.
+
+**Rewritten** (22 words, 1-2 lines):
+> Automated Upgrade's monthly Metro 2 credit-bureau filings to Experian and TransUnion, replacing a week-long analyst workflow and cutting cycle time to under 20 minutes.
+
+**Source** (32 words, "first" framing reads awkwardly):
+> Built Upgrade's first month-on-book dataset covering every loan ever issued, broken down by origination vintage and policy; powers the loss curve the exec team uses to benchmark Upgrade's chargeoff rate against industry standards.
+
+**Rewritten** (24 words):
+> Built Upgrade's month-on-book dataset covering every loan issued, broken down by vintage and policy; now the basis for the exec team's chargeoff benchmark against industry.
+
+### Editorial discretion
+
+You may merge two related source bullets into one tighter rewrite when they cover the same accomplishment from different angles. You may split a packed source bullet into two if both halves are independently load-bearing. Use judgment — the goal is a resume that reads cleanly, not maximum content density.
 
 ## Summary composition
 

@@ -11,8 +11,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 
-REQUIRED_ORDER = ["Summary", "Experience", "Education", "Skills"]
-OPTIONAL_SECTIONS = {"Projects"}
+REQUIRED_ORDER = ["Summary", "Experience", "Skills"]
+OPTIONAL_SECTIONS = {"Projects", "Education"}
 ALL_KNOWN_SECTIONS = set(REQUIRED_ORDER) | OPTIONAL_SECTIONS
 
 
@@ -143,15 +143,28 @@ def parse_resume(text: str) -> Resume:
             "(Projects) -> Education -> Skills"
         )
     if "Projects" in section_order:
-        # Must appear between Experience and Education.
-        i_proj = section_order.index("Projects")
-        i_exp = section_order.index("Experience")
+        order = section_order
+        i_proj = order.index("Projects")
+        i_exp = order.index("Experience")
+        if i_proj < i_exp:
+            raise _err_global("Projects section must appear after Experience")
+        if "Education" in section_order:
+            i_edu = order.index("Education")
+            if i_proj > i_edu:
+                raise _err_global("Projects section must appear before Education")
+        if "Skills" in section_order:
+            i_skills = order.index("Skills")
+            if i_proj > i_skills:
+                raise _err_global("Projects section must appear before Skills")
+    if "Education" in section_order:
         i_edu = section_order.index("Education")
-        if not (i_exp < i_proj < i_edu):
-            raise _err_global(
-                "section order is wrong; Projects must appear between "
-                "Experience and Education"
-            )
+        i_exp = section_order.index("Experience")
+        if i_edu < i_exp:
+            raise _err_global("Education section must appear after Experience")
+        if "Skills" in section_order:
+            i_skills = section_order.index("Skills")
+            if i_edu > i_skills:
+                raise _err_global("Education section must appear before Skills")
 
     summary = "\n".join(sections["Summary"]).strip()
     experience = _parse_experience(sections["Experience"], section_line_no["Experience"])
@@ -159,7 +172,7 @@ def parse_resume(text: str) -> Resume:
         sections.get("Projects", []),
         section_line_no.get("Projects", 0),
     )
-    education = "\n".join(sections["Education"]).strip()
+    education = "\n".join(sections.get("Education", [])).strip()
     skills = "\n".join(sections["Skills"]).strip()
 
     return Resume(
